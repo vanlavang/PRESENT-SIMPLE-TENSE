@@ -1,0 +1,230 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Loại Trạng Từ: So Sánh 3 Thì Đơn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7fe; --primary: #1e40af;
+            --correct-color: #28a745; --wrong-color: #dc3545; --border-radius: 18px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; user-select: none; }
+        body { background-color: var(--bg-color); color: #333; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: linear-gradient(120deg, #1e3a8a, #2563eb); color: white; padding: 15px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 1.6rem; font-weight: 800; }
+        .home-btn { background: rgba(255,255,255,0.2); color: white; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-weight: 700; transition: all 0.2s; }
+        .home-btn:hover { background: white; color: #1e40af; }
+
+        .container { width: min(1200px, 94%); margin: 20px auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+        .score-bar { background: white; padding: 12px 25px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); font-weight: 700; font-size: 18px; }
+        
+        .word-pool { background: white; border-radius: var(--border-radius); padding: 20px; min-height: 120px; display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border: 2px dashed #cbd5e1; }
+        .word { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px 18px; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .word:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .word.selected { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.05); }
+
+        .categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+        .category-box { background: white; border-radius: var(--border-radius); box-shadow: 0 5px 20px rgba(0,0,0,0.05); padding: 20px; display: flex; flex-direction: column; border: 3px solid transparent; cursor: pointer; transition: transform 0.2s, border-color 0.2s; min-height: 250px; }
+        .category-box:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .cat-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #f1f5f9; text-align: center; }
+        .cat-content { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: white; padding: 30px; border-radius: 20px; text-align: center; max-width: 420px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+
+        @media (max-width: 768px) {
+            .categories { grid-template-columns: 1fr; }
+            .header { padding: 12px 16px; text-align: center; justify-content: center; }
+            .header h1 { font-size: 1.2rem; width: 100%; }
+            .score-bar { flex-direction: column; gap: 8px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+        <header class="header">
+        <h1>Phân Loại Trạng Từ: So Sánh 3 Thì Đơn</h1>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <a href="10-Time-Expressions-Memory-Matching.html" class="home-btn" title="Quay lại bài trước">◀ Bài trước</a>
+            <a href="../PRESENT SIMPLE TENSE.html" class="home-btn" title="Về danh mục bài học">🏠 Danh mục</a>
+            <a href="06-Sort-the-Verbs.html" class="home-btn" style="background:#22c55e; color:#fff;" title="Chuyển sang bài tiếp theo">Bài tiếp theo ➔</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="score-bar">
+            <span>✔ Đúng: <span id="txt-c" style="color:var(--correct-color);">0</span> / 18</span>
+            <span>✖ Sai: <span id="txt-w" style="color:var(--wrong-color);">0</span></span>
+            <span id="txt-time">Thời gian: 0s</span>
+            <button onclick="resetGame()" style="padding: 6px 14px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">🔄 Chơi Lại</button>
+        </div>
+
+        <div style="background: #e0f2fe; padding: 10px 15px; border-radius: 10px; font-weight: 600; color: #0369a1; text-align: center;" id="hint-bar">
+            💡 Hướng dẫn: Chọn cụm từ ở trên rồi nhấp vào đúng cột thì tương ứng!
+        </div>
+
+        <div class="word-pool" id="word-pool"></div>
+
+        <div class="categories">
+            <div class="category-box" style="background:#eff6ff;" onclick="dropWord('cat-present')">
+                <div class="cat-title" style="color:#1d4ed8;">🟦 Present Simple (Hiện Tại Đơn)</div>
+                <div class="cat-content" id="box-cat-present"></div>
+            </div>
+            <div class="category-box" style="background:#fefce8;" onclick="dropWord('cat-past')">
+                <div class="cat-title" style="color:#b45309;">🟨 Past Simple (Quá Khứ Đơn)</div>
+                <div class="cat-content" id="box-cat-past"></div>
+            </div>
+            <div class="category-box" style="background:#f0fdf4;" onclick="dropWord('cat-future')">
+                <div class="cat-title" style="color:#15803d;">🟩 Future Simple (Tương Lai Đơn)</div>
+                <div class="cat-content" id="box-cat-future"></div>
+            </div>
+        </div>
+    </div>
+
+        <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2 style="color: #1e40af; margin-bottom: 10px;">🎉 Thật Tuyệt Vời!</h2>
+            <div style="font-size: 2rem; margin: 10px 0;">⭐⭐⭐⭐⭐</div>
+            <p style="margin: 15px 0; font-size: 17px; line-height: 1.5;" id="modal-desc"></p>
+            <div style="display:flex; justify-content:center; gap:12px; margin-top:15px;">
+                <button onclick="resetGame()" style="padding: 10px 20px; background: var(--correct-color); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">🔄 Chơi Lại</button>
+                <a href="06-Sort-the-Verbs.html" style="padding: 10px 20px; background: #1e40af; color: white; text-decoration: none; border-radius: 10px; font-size: 15px; font-weight: bold; display: inline-flex; align-items: center;">Bài tiếp theo ➔</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawWords = [
+            // Present Simple (Hiện tại đơn - 6 từ đặc trưng)
+            {"text": "always", "type": "cat-present", "vi": "luôn luôn"},
+            {"text": "usually", "type": "cat-present", "vi": "thường xuyên"},
+            {"text": "often", "type": "cat-present", "vi": "thường thường"},
+            {"text": "sometimes", "type": "cat-present", "vi": "thỉnh thoảng"},
+            {"text": "every day", "type": "cat-present", "vi": "mỗi ngày"},
+            {"text": "rarely", "type": "cat-present", "vi": "hiếm khi"},
+
+            // Past Simple (Quá khứ đơn - 6 từ đặc trưng)
+            {"text": "yesterday", "type": "cat-past", "vi": "ngày hôm qua"},
+            {"text": "last night", "type": "cat-past", "vi": "tối hôm qua"},
+            {"text": "last week", "type": "cat-past", "vi": "tuần trước"},
+            {"text": "last month", "type": "cat-past", "vi": "tháng trước"},
+            {"text": "two days ago", "type": "cat-past", "vi": "hai ngày trước"},
+            {"text": "in 2010", "type": "cat-past", "vi": "vào năm 2010"},
+
+            // Future Simple (Tương lai đơn - 6 từ đặc trưng)
+            {"text": "tomorrow", "type": "cat-future", "vi": "ngày mai"},
+            {"text": "next week", "type": "cat-future", "vi": "tuần sau"},
+            {"text": "next month", "type": "cat-future", "vi": "tháng sau"},
+            {"text": "next year", "type": "cat-future", "vi": "năm sau"},
+            {"text": "soon", "type": "cat-future", "vi": "sớm thôi"},
+            {"text": "in 3 days", "type": "cat-future", "vi": "trong 3 ngày tới"}
+        ];
+
+        const catNames = {
+            'cat-present': 'Present Simple (Hiện Tại Đơn)',
+            'cat-past': 'Past Simple (Quá Khứ Đơn)',
+            'cat-future': 'Future Simple (Tương Lai Đơn)'
+        };
+
+        const sndCorrect = new Audio('sounds/correct.mp3');
+        const sndWrong = new Audio('sounds/wrong.mp3');
+        function playSound(audio) {
+            try {
+                audio.currentTime = 0;
+                audio.play().catch(() => {});
+            } catch(e) {}
+        }
+
+        let words = [];
+        let selectedWord = null;
+        let scoreC = 0, scoreW = 0, seconds = 0, timer = null;
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        function resetGame() {
+            clearInterval(timer);
+            seconds = 0; scoreC = 0; scoreW = 0; selectedWord = null;
+            document.getElementById('txt-c').innerText = scoreC;
+            document.getElementById('txt-w').innerText = scoreW;
+            document.getElementById('txt-time').innerText = `Thời gian: 0s`;
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('box-cat-present').innerHTML = '';
+            document.getElementById('box-cat-past').innerHTML = '';
+            document.getElementById('box-cat-future').innerHTML = '';
+            document.getElementById('hint-bar').innerText = '💡 Hướng dẫn: Chọn cụm từ ở trên rồi nhấp vào đúng cột thì tương ứng!';
+
+            words = [...rawWords].sort(() => Math.random() - 0.5);
+            const pool = document.getElementById('word-pool');
+            pool.innerHTML = '';
+            words.forEach((w, idx) => {
+                const el = document.createElement('div');
+                el.className = 'word';
+                el.id = `w-${idx}`;
+                el.innerText = w.text;
+                el.onclick = () => selectWord(idx);
+                pool.appendChild(el);
+            });
+
+            timer = setInterval(() => {
+                seconds++;
+                document.getElementById('txt-time').innerText = `Thời gian: ${seconds}s`;
+            }, 1000);
+        }
+
+        function selectWord(idx) {
+            const w = words[idx];
+            selectedWord = { index: idx, data: w };
+            document.querySelectorAll('.word').forEach(el => el.classList.remove('selected'));
+            const currentEl = document.getElementById(`w-${idx}`);
+            if (currentEl) currentEl.classList.add('selected');
+            speak(w.text);
+            document.getElementById('hint-bar').innerText = `👉 Từ đang chọn: "${w.text}" (${w.vi}). Nhấp vào đúng cột để phân loại!`;
+        }
+
+        function dropWord(catId) {
+            if (!selectedWord) {
+                document.getElementById('hint-bar').innerText = `⚠️ Vui lòng nhấp chọn một từ ở trên trước khi chọn cột!`;
+                return;
+            }
+            const idx = selectedWord.index;
+            const w = selectedWord.data;
+            const wordEl = document.getElementById(`w-${idx}`);
+
+            if (w.type === catId) {
+                scoreC++;
+                playSound(sndCorrect);
+                document.getElementById('txt-c').innerText = scoreC;
+                wordEl.classList.remove('selected');
+                wordEl.style.cursor = 'default';
+                wordEl.onclick = null;
+                document.getElementById(`box-${catId}`).appendChild(wordEl);
+                document.getElementById('hint-bar').innerText = `✔ Chính xác! "${w.text}" (${w.vi}) thuộc ${catNames[catId]}.`;
+                selectedWord = null;
+
+                if (scoreC === words.length) {
+                    clearInterval(timer);
+                    document.getElementById('modal-desc').innerHTML = `Bạn đã hoàn thành xuất sắc phân loại <strong>18/18</strong> cụm từ của cả 3 thì trong <strong>${seconds} giây</strong>!<br><span style="font-size: 15px; color: #64748b;">(Số lần chọn sai: ${scoreW})</span>`;
+                    document.getElementById('modal').style.display = 'flex';
+                }
+            } else {
+                scoreW++;
+                playSound(sndWrong);
+                document.getElementById('txt-w').innerText = scoreW;
+                wordEl.style.borderColor = 'red';
+                document.getElementById('hint-bar').innerText = `✖ Chưa đúng! "${w.text}" không thuộc cột ${catNames[catId]}.`;
+                setTimeout(() => { if (wordEl) wordEl.style.borderColor = ''; }, 600);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', resetGame);
+    </script>
+</body>
+</html>

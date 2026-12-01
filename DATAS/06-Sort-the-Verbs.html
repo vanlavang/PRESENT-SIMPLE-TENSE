@@ -1,0 +1,932 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Loại Động Từ: Present Simple Tense</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f4f7fe;
+            --primary: #1e40af;
+            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            --cat1-bg: #eff6ff; --cat1-border: #93c5fd; --cat1-color: #1d4ed8;
+            --cat2-bg: #fefce8; --cat2-border: #fde047; --cat2-color: #b45309;
+            --cat3-bg: #f0fdf4; --cat3-border: #86efac; --cat3-color: #15803d;
+            --correct-color: #16a34a;
+            --wrong-color: #dc2626;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', 'Segoe UI', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER & STATS --- */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .topic-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .topic-btn {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .topic-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .topic-btn.active {
+            background: white;
+            color: #1e3a8a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            padding: 5px 12px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .btn-header:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .score-pill {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: white;
+            padding: 5px 12px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .timer-pill {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.25);
+            border-radius: 18px;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 2px;
+        }
+        .mode-toggle div {
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            border-radius: 14px;
+        }
+        .mode-toggle .active {
+            background: white;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* --- CONTAINER --- */
+        .container {
+            padding: 15px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            width: 0%;
+            transition: width 0.3s ease-in-out;
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        /* Meaning / Hint Bar */
+        .word-meaning-bar {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 8px 16px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        /* Word Pool */
+        .word-pool {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 110px;
+            max-height: 25vh;
+            overflow-y: auto;
+            border: 2px dashed #cbd5e1;
+        }
+
+        /* Word Pills */
+        .word {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+        
+        .word-vi {
+            display: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .show-trans .word .word-vi {
+            display: block;
+            color: #64748b;
+        }
+
+        .word.selected .word-vi {
+            display: block;
+            color: #fef08a !important;
+        }
+
+        .word.correct .word-vi {
+            display: block;
+            color: rgba(255, 255, 255, 0.95) !important;
+        }
+        
+        .word:hover {
+            transform: scale(1.06);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 5;
+        }
+
+        .word.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.12);
+            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.35);
+            z-index: 10;
+        }
+
+        .word.correct {
+            background: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+            cursor: default;
+            animation: popIn 0.4s ease;
+        }
+        .word.wrong {
+            background: var(--wrong-color);
+            color: white;
+            border-color: var(--wrong-color);
+        }
+
+        /* Categories Board */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            flex: 1;
+        }
+
+        .category-box {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.25s;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            min-height: 220px;
+        }
+        
+        /* Highlight Category when a word is selected */
+        .body-selecting .category-box:hover {
+            transform: translateY(-3px);
+            border-style: dashed;
+        }
+
+        .cat-box-1 { background: var(--cat1-bg); border-color: var(--cat1-border); }
+        .body-selecting .cat-box-1:hover { border-color: var(--cat1-color); }
+        
+        .cat-box-2 { background: var(--cat2-bg); border-color: var(--cat2-border); }
+        .body-selecting .cat-box-2:hover { border-color: var(--cat2-color); }
+        
+        .cat-box-3 { background: var(--cat3-bg); border-color: var(--cat3-border); }
+        .body-selecting .cat-box-3:hover { border-color: var(--cat3-color); }
+
+        .category-title {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .category-title small {
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .category-content {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-content: flex-start;
+        }
+
+        /* Toolbar in Test Mode */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 5px;
+        }
+        .btn-check {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(30, 64, 175, 0.25);
+        }
+        .btn-check:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .anim-shake { animation: shake 0.4s; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Modal Result */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal {
+            background: white; padding: 30px; border-radius: 20px;
+            text-align: center; max-width: 420px; width: 90%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal h2 { font-size: 2rem; margin-bottom: 8px; color: var(--primary); }
+        .modal .stars { font-size: 2rem; color: #f59e0b; margin: 10px 0; }
+        .modal .score-text { font-size: 1.1rem; margin-bottom: 20px; color: #475569; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .categories { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .stats { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body class="show-trans">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-title-box">
+            <h1>Phân Loại Động Từ (Sort the Verbs)</h1>
+            <!-- Chuyển đổi giữa 2 chủ đề phân loại -->
+            <div class="topic-tabs">
+                <button class="topic-btn active" id="btnTopicTenses" onclick="setTopic('tenses')">
+                    <i class="fa-solid fa-clock"></i> 3 Thì (Tenses)
+                </button>
+                <button class="topic-btn" id="btnTopicRules" onclick="setTopic('rules')">
+                    <i class="fa-solid fa-spell-check"></i> Quy Tắc (-s, -es, -ies)
+                </button>
+            </div>
+        </div>
+
+                <div class="stats">
+            <a href="07-Sort-Time-Expressions.html" class="btn-header" title="Quay lại bài trước">
+                <i class="fa-solid fa-arrow-left"></i> Bài trước
+            </a>
+            <a href="../PRESENT SIMPLE TENSE.html" class="btn-header" title="Về danh mục bài học">
+                <i class="fa-solid fa-house"></i> Danh mục
+            </a>
+            <a href="17-Sentence-Scramble.html" class="btn-header" style="background:#22c55e; border-color:#22c55e;" title="Chuyển sang bài tiếp theo">
+                <i class="fa-solid fa-arrow-right"></i> Bài tiếp
+            </a>
+            <button class="btn-header" onclick="toggleTrans()" id="btnTransToggle" title="Bật/Tắt dịch tiếng Việt">
+                <i class="fa-solid fa-language"></i> Dịch: BẬT
+            </button>
+            <button class="btn-header" onclick="resetGame()" title="Chơi lại">
+                <i class="fa-solid fa-rotate-right"></i> Replay
+            </button>
+
+            <div class="score-pill">
+                <span style="color:var(--correct-color);"><i class="fa-solid fa-check"></i> <span id="correctText">0</span></span>
+                <span style="color:var(--wrong-color);"><i class="fa-solid fa-xmark"></i> <span id="wrongText">0</span></span>
+            </div>
+
+            <div class="timer-pill">
+                <i class="fa-regular fa-clock"></i> <span id="timerText">00:00</span>
+            </div>
+
+            <div class="mode-toggle" onclick="toggleMode()" title="Chuyển chế độ Luyện tập / Kiểm tra">
+                <div id="modePractice" class="active">Practice</div>
+                <div id="modeTest">Test</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="progress-text"><span id="progressCount">0</span> / <span id="totalCount">0</span></div>
+        </div>
+
+        <!-- Meaning Bar -->
+        <div class="word-meaning-bar" id="wordMeaningBar">
+            💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt
+        </div>
+
+        <!-- Word Pool -->
+        <div class="word-pool" id="wordPool"></div>
+
+        <!-- Test Mode Check Button -->
+        <div class="toolbar" id="toolbar" style="display: none;">
+            <button class="btn-check" onclick="checkTestMode()">
+                <i class="fa-solid fa-check-double"></i> Chấm Điểm Kết Quả (Check)
+            </button>
+        </div>
+
+        <!-- 3 Cột Phân Loại -->
+        <div class="categories">
+            <div class="category-box cat-box-1" onclick="selectCategory('cat1')">
+                <div class="category-title" style="color: var(--cat1-color);" id="catTitle1">
+                    <span>🟦 Present Simple</span>
+                    <small>Hiện Tại Đơn (V / V-s,es)</small>
+                </div>
+                <div class="category-content" id="box-cat1"></div>
+            </div>
+            
+            <div class="category-box cat-box-2" onclick="selectCategory('cat2')">
+                <div class="category-title" style="color: var(--cat2-color);" id="catTitle2">
+                    <span>🟨 Past Simple</span>
+                    <small>Quá Khứ Đơn (V2 / V-ed)</small>
+                </div>
+                <div class="category-content" id="box-cat2"></div>
+            </div>
+            
+            <div class="category-box cat-box-3" onclick="selectCategory('cat3')">
+                <div class="category-title" style="color: var(--cat3-color);" id="catTitle3">
+                    <span>🟩 Present Continuous</span>
+                    <small>Hiện Tại Tiếp Diễn (am/is/are + V-ing)</small>
+                </div>
+                <div class="category-content" id="box-cat3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kết Quả -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal">
+            <h2 id="modalTitle">🎉 Xuất Sắc!</h2>
+            <div class="stars" id="modalStars">⭐⭐⭐⭐⭐</div>
+            <div class="score-text">
+                Kết quả: <strong id="modalScore">0/0</strong> từ đúng<br>
+                Thời gian hoàn thành: <strong id="modalTime">00:00</strong>
+            </div>
+            <button class="btn-check" style="width: 100%; justify-content: center;" onclick="resetGame(); closeResultModal()">
+                <i class="fa-solid fa-rotate-right"></i> Chơi Lại
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ================= DỮ LIỆU BÀI TẬP ================= */
+        // CHỦ ĐỀ 1: PHÂN LOẠI 3 THÌ (Present Simple vs Past Simple vs Present Continuous)
+        const dataTenses = {
+            cat1Title: "<span>🟦 Present Simple</span><small>Hiện Tại Đơn (V / V-s,es)</small>",
+            cat2Title: "<span>🟨 Past Simple</span><small>Quá Khứ Đơn (V2 / V-ed)</small>",
+            cat3Title: "<span>🟩 Present Continuous</span><small>Hiện Tại Tiếp Diễn (am/is/are + V-ing)</small>",
+            words: [
+                // Present Simple (7 từ không trùng lặp)
+                { text: "plays", type: "cat1", vi: "chơi (thói quen)" },
+                { text: "watches", type: "cat1", vi: "xem" },
+                { text: "goes", type: "cat1", vi: "đi" },
+                { text: "studies", type: "cat1", vi: "học tập" },
+                { text: "eats", type: "cat1", vi: "ăn" },
+                { text: "writes", type: "cat1", vi: "viết" },
+                { text: "works", type: "cat1", vi: "làm việc" },
+                // Past Simple (6 từ)
+                { text: "played", type: "cat2", vi: "đã chơi" },
+                { text: "watched", type: "cat2", vi: "đã xem" },
+                { text: "went", type: "cat2", vi: "đã đi" },
+                { text: "studied", type: "cat2", vi: "đã học" },
+                { text: "ate", type: "cat2", vi: "đã ăn" },
+                { text: "wrote", type: "cat2", vi: "đã viết" },
+                // Present Continuous (6 từ)
+                { text: "is playing", type: "cat3", vi: "đang chơi" },
+                { text: "am going", type: "cat3", vi: "đang đi" },
+                { text: "are eating", type: "cat3", vi: "đang ăn" },
+                { text: "is watching", type: "cat3", vi: "đang xem" },
+                { text: "are studying", type: "cat3", vi: "đang học" },
+                { text: "is working", type: "cat3", vi: "đang làm việc" }
+            ]
+        };
+
+        // CHỦ ĐỀ 2: QUY TẮC THÊM ĐUÔI HIỆN TẠI ĐƠN (-S / -ES / -IES)
+        const dataRules = {
+            cat1Title: "<span>🟦 Thêm \"-s\"</span><small>Động từ thông thường</small>",
+            cat2Title: "<span>🟨 Thêm \"-es\"</span><small>Tận cùng là -o, -s, -x, -ch, -sh</small>",
+            cat3Title: "<span>🟩 Đổi thành \"-ies\"</span><small>Phụ âm + y</small>",
+            words: [
+                // Thêm -s (7 từ)
+                { text: "plays", type: "cat1", vi: "play → plays (nguyên âm + y)" },
+                { text: "eats", type: "cat1", vi: "eat → eats (thông thường)" },
+                { text: "reads", type: "cat1", vi: "read → reads (thông thường)" },
+                { text: "writes", type: "cat1", vi: "write → writes (thông thường)" },
+                { text: "sleeps", type: "cat1", vi: "sleep → sleeps (thông thường)" },
+                { text: "runs", type: "cat1", vi: "run → runs (thông thường)" },
+                { text: "cooks", type: "cat1", vi: "cook → cooks (thông thường)" },
+                // Thêm -es (6 từ)
+                { text: "watches", type: "cat2", vi: "watch → watches (-ch)" },
+                { text: "goes", type: "cat2", vi: "go → goes (-o)" },
+                { text: "washes", type: "cat2", vi: "wash → washes (-sh)" },
+                { text: "fixes", type: "cat2", vi: "fix → fixes (-x)" },
+                { text: "catches", type: "cat2", vi: "catch → catches (-ch)" },
+                { text: "misses", type: "cat2", vi: "miss → misses (-ss)" },
+                // Đổi -y thành -ies (6 từ)
+                { text: "studies", type: "cat3", vi: "study → studies (d+y)" },
+                { text: "flies", type: "cat3", vi: "fly → flies (l+y)" },
+                { text: "cries", type: "cat3", vi: "cry → cries (r+y)" },
+                { text: "tries", type: "cat3", vi: "try → tries (r+y)" },
+                { text: "carries", type: "cat3", vi: "carry → carries (r+y)" },
+                { text: "dries", type: "cat3", vi: "dry → dries (r+y)" }
+            ]
+        };
+
+        let currentTopic = 'tenses'; // 'tenses' | 'rules'
+        let currentData = dataTenses;
+        let gameWords = [];
+        let isPracticeMode = true;
+        let selectedWordObj = null;
+        let showTrans = true;
+
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+
+        // Web Audio API tone generator
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            try {
+                const ctx = getAudioContext();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.type = type;
+                oscillator.frequency.value = freq;
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.start();
+                gainNode.gain.setValueAtTime(vol, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + duration);
+                oscillator.stop(ctx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playCorrectSound() {
+            playTone(587.33, 'sine', 0.1, 0.15); // D5
+            setTimeout(() => playTone(880, 'sine', 0.2, 0.15), 100); // A5
+        }
+
+        function playWrongSound() {
+            playTone(220, 'sawtooth', 0.25, 0.12);
+        }
+
+        function playVictorySound() {
+            playTone(523.25, 'sine', 0.15); 
+            setTimeout(() => playTone(659.25, 'sine', 0.15), 150); 
+            setTimeout(() => playTone(783.99, 'sine', 0.3), 300); 
+        }
+
+        /* ================= KHỞI TẠO BÀI HỌC ================= */
+        function setTopic(topicName) {
+            currentTopic = topicName;
+            currentData = (topicName === 'rules') ? dataRules : dataTenses;
+
+            document.getElementById('btnTopicTenses').classList.toggle('active', topicName === 'tenses');
+            document.getElementById('btnTopicRules').classList.toggle('active', topicName === 'rules');
+
+            document.getElementById('catTitle1').innerHTML = currentData.cat1Title;
+            document.getElementById('catTitle2').innerHTML = currentData.cat2Title;
+            document.getElementById('catTitle3').innerHTML = currentData.cat3Title;
+
+            resetGame();
+        }
+
+        function toggleTrans() {
+            showTrans = !showTrans;
+            document.body.classList.toggle('show-trans', showTrans);
+            const btn = document.getElementById('btnTransToggle');
+            if (btn) {
+                btn.innerHTML = showTrans 
+                    ? '<i class="fa-solid fa-language"></i> Dịch: BẬT' 
+                    : '<i class="fa-solid fa-language"></i> Dịch: TẮT';
+            }
+        }
+
+        function toggleMode() {
+            isPracticeMode = !isPracticeMode;
+            document.getElementById('modePractice').classList.toggle('active', isPracticeMode);
+            document.getElementById('modeTest').classList.toggle('active', !isPracticeMode);
+            document.getElementById('toolbar').style.display = isPracticeMode ? 'none' : 'flex';
+            resetGame();
+        }
+
+        function resetGame() {
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            selectedWordObj = null;
+            document.body.classList.remove('body-selecting');
+
+            document.getElementById('timerText').innerText = "00:00";
+            document.getElementById('correctText').innerText = "0";
+            document.getElementById('wrongText').innerText = "0";
+
+            document.getElementById('box-cat1').innerHTML = '';
+            document.getElementById('box-cat2').innerHTML = '';
+            document.getElementById('box-cat3').innerHTML = '';
+
+            gameWords = [...currentData.words].sort(() => Math.random() - 0.5);
+            const pool = document.getElementById('wordPool');
+            pool.innerHTML = '';
+
+            document.getElementById('totalCount').innerText = gameWords.length;
+            updateProgress();
+
+            gameWords.forEach((item, index) => {
+                const wordEl = document.createElement('div');
+                wordEl.className = 'word';
+                wordEl.dataset.type = item.type;
+                wordEl.dataset.text = item.text;
+                wordEl.dataset.vi = item.vi;
+                wordEl.dataset.id = index;
+                wordEl.innerHTML = `<span class="word-en">${item.text}</span><span class="word-vi">${item.vi}</span>`;
+                wordEl.onclick = () => handleWordClick(wordEl);
+                pool.appendChild(wordEl);
+            });
+
+            document.getElementById('wordMeaningBar').innerHTML = '💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt';
+
+            startTimer();
+        }
+
+        function handleWordClick(element) {
+            // Trong chế độ Practice, từ đã đúng trong cột không cho click lại
+            if (element.parentElement.id !== 'wordPool' && isPracticeMode) return;
+            
+            // Trong chế độ Test, click từ trong cột để trả về Word Pool
+            if (element.parentElement.id !== 'wordPool' && !isPracticeMode) {
+                document.getElementById('wordPool').appendChild(element);
+                updateProgress();
+                return;
+            }
+
+            // Phát âm từ vựng (TTS)
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(element.dataset.text);
+                utter.lang = 'en-US';
+                window.speechSynthesis.speak(utter);
+            }
+
+            // Bỏ chọn từ cũ
+            document.querySelectorAll('.word').forEach(el => el.classList.remove('selected'));
+
+            if (selectedWordObj === element) {
+                selectedWordObj = null;
+                document.body.classList.remove('body-selecting');
+                document.getElementById('wordMeaningBar').innerHTML = '💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt';
+                return;
+            }
+
+            element.classList.add('selected');
+            selectedWordObj = element;
+            document.body.classList.add('body-selecting');
+            document.getElementById('wordMeaningBar').innerHTML = 
+                `🔊 <strong>${element.dataset.text}</strong> : <span style="color:#d97706; font-size:1.1rem; font-weight:800;">${element.dataset.vi}</span>`;
+        }
+
+        function selectCategory(targetCat) {
+            if (!selectedWordObj) return;
+
+            const wordType = selectedWordObj.dataset.type;
+            const targetContainer = document.getElementById(`box-${targetCat}`);
+            const wordEl = selectedWordObj;
+
+            if (isPracticeMode) {
+                // CHẾ ĐỘ LUYỆN TẬP: Kiểm tra tức thì
+                if (wordType === targetCat) {
+                    playCorrectSound();
+                    correctCount++;
+                    wordEl.classList.remove('selected');
+                    wordEl.classList.add('correct');
+                    wordEl.onclick = null;
+                    targetContainer.appendChild(wordEl);
+                    selectedWordObj = null;
+                    document.body.classList.remove('body-selecting');
+                    document.getElementById('wordMeaningBar').innerHTML = `✔ <strong>Chính xác!</strong> Hãy chọn từ tiếp theo.`;
+                } else {
+                    playWrongSound();
+                    wrongCount++;
+                    wordEl.classList.add('wrong');
+                    const targetBox = targetContainer.closest('.category-box');
+                    targetBox.classList.add('anim-shake');
+                    document.getElementById('wordMeaningBar').innerHTML = `✖ <strong>Chưa đúng!</strong> "${wordEl.dataset.text}" không thuộc cột này.`;
+
+                    setTimeout(() => {
+                        wordEl.classList.remove('wrong');
+                        targetBox.classList.remove('anim-shake');
+                    }, 500);
+                }
+            } else {
+                // CHẾ ĐỘ KIỂM TRA: Cho phép thả tự do, chấm điểm sau
+                wordEl.classList.remove('selected');
+                targetContainer.appendChild(wordEl);
+                selectedWordObj = null;
+                document.body.classList.remove('body-selecting');
+            }
+
+            updateProgress();
+        }
+
+        function checkTestMode() {
+            let newlyCorrect = 0;
+            let newlyWrong = 0;
+
+            ['cat1', 'cat2', 'cat3'].forEach(catKey => {
+                const container = document.getElementById(`box-${catKey}`);
+                const wordsInCat = container.querySelectorAll('.word');
+
+                wordsInCat.forEach(wordEl => {
+                    if (wordEl.dataset.type === catKey) {
+                        wordEl.classList.add('correct');
+                        wordEl.onclick = null;
+                        newlyCorrect++;
+                    } else {
+                        wordEl.classList.add('wrong');
+                        newlyWrong++;
+                        setTimeout(() => {
+                            wordEl.classList.remove('wrong');
+                            document.getElementById('wordPool').appendChild(wordEl);
+                            updateProgress();
+                        }, 1200);
+                    }
+                });
+            });
+
+            correctCount = document.querySelectorAll('.category-content .word.correct').length;
+            wrongCount += newlyWrong;
+
+            if (newlyWrong > 0) {
+                playWrongSound();
+                document.querySelectorAll('.category-box').forEach(b => b.classList.add('anim-shake'));
+                setTimeout(() => document.querySelectorAll('.category-box').forEach(b => b.classList.remove('anim-shake')), 500);
+            } else if (newlyCorrect > 0) {
+                playCorrectSound();
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let placedCount = 0;
+            if (isPracticeMode) {
+                placedCount = correctCount;
+            } else {
+                placedCount = document.querySelectorAll('.category-content .word').length;
+            }
+
+            const total = gameWords.length;
+            document.getElementById('progressCount').innerText = placedCount;
+            const pct = total ? (placedCount / total) * 100 : 0;
+            document.getElementById('progressBar').style.width = pct + '%';
+
+            document.getElementById('correctText').innerText = correctCount;
+            document.getElementById('wrongText').innerText = wrongCount;
+
+            if (correctCount === total && total > 0) {
+                endGame();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const m = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const s = String(secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerText').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            playVictorySound();
+
+            setTimeout(() => {
+                const modal = document.getElementById('resultModal');
+                const title = document.getElementById('modalTitle');
+                const stars = document.getElementById('modalStars');
+                const score = document.getElementById('modalScore');
+                const time = document.getElementById('modalTime');
+
+                modal.style.display = 'flex';
+                score.innerText = `${correctCount}/${gameWords.length}`;
+                time.innerText = document.getElementById('timerText').innerText;
+
+                let starCount = 5;
+                if (wrongCount >= 3 || secondsElapsed > 60) starCount = 4;
+                if (wrongCount >= 6 || secondsElapsed > 90) starCount = 3;
+                if (wrongCount >= 10 || secondsElapsed > 120) starCount = 2;
+
+                stars.innerText = '⭐'.repeat(starCount);
+                if (starCount === 5) title.innerText = "🎉 Hoàn Hảo!";
+                else if (starCount === 4) title.innerText = "👏 Rất Tốt!";
+                else if (starCount === 3) title.innerText = "👍 Khá Tốt!";
+                else title.innerText = "💪 Cố Lên Nhé!";
+            }, 400);
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // Khởi động trang web
+        window.addEventListener('DOMContentLoaded', () => {
+            setTopic('tenses');
+        });
+    </script>
+</body>
+</html>

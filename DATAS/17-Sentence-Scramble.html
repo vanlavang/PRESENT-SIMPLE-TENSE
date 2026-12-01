@@ -1,0 +1,636 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Ngăn zoom màn hình khi bấm đúp trên điện thoại để trải nghiệm game mượt hơn -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sentence Scramble: Present Simple Tense</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Thư viện hiệu ứng pháo hoa -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'UTM Avo';
+      src: url('fonts/utm-avo.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'UTM Avo', 'Nunito', Arial, sans-serif;
+      margin: 0;
+      background-color: #f0e2cd;
+      padding-top: 20px;
+      padding-bottom: 140px; /* Chừa không gian cho thanh toolbar cố định bên dưới */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fffaf2;
+      margin: 0 auto;
+      padding: 24px 20px;
+      width: 95%;
+      max-width: 1200px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      border-radius: 16px;
+      text-align: center;
+      border: 2px solid #e6ccb2;
+    }
+
+    .header-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px dashed #e6ccb2;
+      padding-bottom: 12px;
+    }
+
+    .title-header {
+      font-size: clamp(22px, 3.8vw, 30px);
+      color: #8b5e3c;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .home-btn {
+      background: #8b5e3c;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-btn:hover {
+      background: #6f472b;
+      transform: translateY(-2px);
+    }
+
+    .instruction-bar {
+      background: #fdf3e7;
+      border: 1px solid #ecd5b8;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      color: #8b5e3c;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    /* Khu vực thả từ và ngân hàng từ */
+    #drop-area, #word-bank {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 15px auto;
+      min-height: 100px;
+      padding: 18px;
+      width: 100%;
+      border: 2px dashed #c9a77b;
+      border-radius: 12px;
+      background-color: #fefaf3;
+      gap: 10px;
+    }
+
+    #drop-area {
+      border: 2px solid #8b5e3c;
+      background-color: #ffffff;
+    }
+
+    .word {
+      background: #ffffff;
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: clamp(20px, 3.2vw, 30px);
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .word:hover { 
+      background: #f1f1f1; 
+      transform: translateY(-2px);
+    }
+    
+    .word:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .word.used { 
+      background: #e0e0e0; 
+      color: #a0a0a0; 
+      border-color: #ccc;
+      pointer-events: none; 
+      box-shadow: none;
+    }
+
+    #result {
+      font-size: clamp(20px, 3vw, 24px);
+      font-weight: bold;
+      margin-top: 20px;
+      min-height: 32px;
+    }
+
+    .score-summary {
+      margin-top: 15px;
+      font-size: clamp(18px, 2.5vw, 22px);
+      color: #333;
+    }
+
+    /* Thanh công cụ cố định bên dưới (Bottom Toolbar) */
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #f3dbc1;
+      border-top: 3px solid #d4bfa6;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      padding: 12px 10px;
+      z-index: 1000;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+    }
+
+    .footer-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-label {
+      font-weight: bold;
+      color: #555;
+      font-size: 16px;
+    }
+
+    #timer, #current-question, #total-question {
+      font-weight: 800;
+      font-size: 18px;
+      color: #2c3e50;
+    }
+
+    .footer-bar button {
+      padding: 10px 16px;
+      background-color: #ffffff;
+      color: #8b5e3c;
+      border: 2px solid #c9a77b;
+      border-radius: 8px;
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .footer-bar button:hover {
+      background-color: #e6ccb2;
+    }
+    
+    .footer-bar button:active {
+      transform: scale(0.95);
+    }
+
+    .footer-bar button.btn-check {
+      background-color: #8b5e3c;
+      color: #fff;
+      border-color: #5c3a21;
+    }
+    .footer-bar button.btn-check:hover {
+      background-color: #724c30;
+    }
+
+    .btn-speed-active {
+      background-color: #ffcc80 !important;
+      color: #333 !important;
+      border-color: #e65100 !important;
+    }
+
+    /* Popup dịch nghĩa */
+    #trans-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #ffffff;
+      border: 4px solid #c9a77b;
+      padding: 35px 25px;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+      z-index: 10001;
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+      animation: fadeIn 0.3s ease;
+      cursor: pointer;
+    }
+
+    #close-popup {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 32px;
+      font-weight: bold;
+      color: #c9a77b;
+      cursor: pointer;
+    }
+
+    #trans-text {
+      font-size: clamp(22px, 3.5vw, 32px);
+      font-weight: bold;
+      color: #2c3e50;
+      line-height: 1.4;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -55%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    @media (max-width: 680px) {
+      .footer-bar { padding: 8px 4px; gap: 6px; }
+      .footer-bar button { padding: 8px 10px; font-size: 13px; }
+      .footer-section { width: 100%; justify-content: center; }
+      .hide-on-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+        <div class="header-nav">
+      <div class="title-header">Sentence Scramble - Present Simple Tense</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <a href="06-Sort-the-Verbs.html" class="home-btn" title="Quay lại bài trước">◀ Bài trước</a>
+        <a href="../PRESENT SIMPLE TENSE.html" class="home-btn" title="Về danh mục bài học">🏠 Danh mục</a>
+        <a href="11-True-or-False.html" class="home-btn" style="background:#27ae60;" title="Chuyển sang bài tiếp theo">Bài tiếp theo ➔</a>
+      </div>
+    </div>
+
+    <div class="instruction-bar">
+      💡 Nhấp vào các từ ở ô dưới để ghép thành câu hoàn chỉnh. Nhấp vào từ đã ghép để hoàn tác. Nhấp <b>"🇻🇳 Dịch"</b> để xem nghĩa tiếng Việt hoặc <b>"🔊 Nghe"</b> để nghe cả câu.
+    </div>
+
+    <div id="drop-area" oncontextmenu="showTranslation(event)" title="Chuột phải hoặc bấm 'Dịch' để xem nghĩa tiếng Việt"></div>
+    <div id="word-bank" oncontextmenu="playFullSentence(event)" title="Chuột phải hoặc bấm 'Nghe câu' để nghe phát âm"></div>
+    <div id="result"></div>
+    <div class="score-summary" id="summary"></div>
+  </div>
+
+  <div id="trans-popup" onclick="this.style.display='none'">
+    <span id="close-popup">&times;</span>
+    <h3 style="margin-top:0; color:#8b5e3c;">🇻🇳 Nghĩa tiếng Việt</h3>
+    <div id="trans-text"></div>
+  </div>
+
+  <!-- Thanh công cụ điều hướng bên dưới -->
+  <div class="footer-bar">
+    <div class="footer-section">
+      <span class="footer-label">Câu:</span>
+      <span id="current-question">1</span> / <span id="total-question">25</span>
+      <span style="margin: 0 8px; color: #ccc;">|</span>
+      <span class="footer-label">⏱️</span> <span id="timer">0</span>s
+    </div>
+
+    <div class="footer-section">
+      <button onclick="playFullSentence(event)" title="Nghe câu hoàn chỉnh">🔊 Nghe</button>
+      <button onclick="showTranslation(event)" title="Xem nghĩa tiếng Việt">🇻🇳 Dịch</button>
+      <button id="speed-btn" onclick="toggleSpeed()" title="Đổi tốc độ phát âm">Tốc độ: 1x</button>
+      <button onclick="undo()" title="Bỏ từ vừa chọn">Hoàn tác</button>
+      <button onclick="showHint()" title="Gợi ý từ tiếp theo">Gợi ý</button>
+      <button onclick="restart()" title="Chơi lại câu hiện tại">Chơi lại</button>
+      <button class="btn-check" onclick="checkOrNext()" id="main-action-btn">Kiểm tra</button>
+    </div>
+  </div>
+
+<script>
+// Danh sách 25 câu gắn trực tiếp với 25 file mp3 tương ứng trong thư mục sounds/
+const originalSentences = [
+  // Khối 1: Cấu trúc khẳng định (Structure 1: s1_01 -> s1_04)
+  { id: 1, text: "They live in a big house near the park.", vi: "Họ sống trong một ngôi nhà lớn gần công viên.", audio: "sounds/s1_01.mp3" },
+  { id: 2, text: "She teaches English at a local high school.", vi: "Cô ấy dạy tiếng Anh tại một trường cấp ba địa phương.", audio: "sounds/s1_02.mp3" },
+  { id: 3, text: "The earth moves around the sun.", vi: "Trái đất quay quanh mặt trời.", audio: "sounds/s1_03.mp3" },
+  { id: 4, text: "He is very kind and friendly.", vi: "Anh ấy rất tốt bụng và thân thiện.", audio: "sounds/s1_04.mp3" },
+
+  // Khối 2: Cấu trúc phủ định (Structure 2: s2_01 -> s2_03)
+  { id: 5, text: "We do not work on Saturdays.", vi: "Chúng tôi không làm việc vào các ngày thứ Bảy.", audio: "sounds/s2_01.mp3" },
+  { id: 6, text: "He does not like spicy food.", vi: "Anh ấy không thích đồ ăn cay.", audio: "sounds/s2_02.mp3" },
+  { id: 7, text: "She is not at home right now.", vi: "Cô ấy không có ở nhà vào lúc này.", audio: "sounds/s2_03.mp3" },
+
+  // Khối 3: Cấu trúc nghi vấn (Structure 3: s3_01 -> s3_03)
+  { id: 8, text: "Do you speak Spanish fluently?", vi: "Bạn có nói tiếng Tây Ban Nha lưu loát không?", audio: "sounds/s3_01.mp3" },
+  { id: 9, text: "Does he travel often for business?", vi: "Anh ấy có thường đi công tác không?", audio: "sounds/s3_02.mp3" },
+  { id: 10, text: "Where do they live nowadays?", vi: "Dạo này họ sống ở đâu?", audio: "sounds/s3_03.mp3" },
+
+  // Khối 4: Bài tập điền từ Dropdown (drop_01 -> drop_10)
+  { id: 11, text: "She usually drinks milk in the morning.", vi: "Cô ấy thường uống sữa vào buổi sáng.", audio: "sounds/drop_01.mp3" },
+  { id: 12, text: "They don't like playing video games.", vi: "Họ không thích chơi trò chơi điện tử.", audio: "sounds/drop_02.mp3" },
+  { id: 13, text: "The sun rises in the east every day.", vi: "Mặt trời mọc ở hướng đông mỗi ngày.", audio: "sounds/drop_03.mp3" },
+  { id: 14, text: "Where do your parents live?", vi: "Bố mẹ bạn đang sống ở đâu?", audio: "sounds/drop_04.mp3" },
+  { id: 15, text: "My brother studies very hard for his exams.", vi: "Anh trai tôi học tập rất chăm chỉ cho các kỳ thi.", audio: "sounds/drop_05.mp3" },
+  { id: 16, text: "Cats catch mice to eat.", vi: "Mèo bắt chuột để ăn.", audio: "sounds/drop_06.mp3" },
+  { id: 17, text: "Does he speak French fluently?", vi: "Anh ấy có nói tiếng Pháp lưu loát không?", audio: "sounds/drop_07.mp3" },
+  { id: 18, text: "I am never late for work.", vi: "Tôi không bao giờ đi làm muộn.", audio: "sounds/drop_08.mp3" },
+  { id: 19, text: "The train leaves at 8:00 AM sharp.", vi: "Chuyến tàu rời đi đúng 8:00 sáng.", audio: "sounds/drop_09.mp3" },
+  { id: 20, text: "We always have dinner together at 7 PM.", vi: "Chúng tôi luôn ăn tối cùng nhau lúc 7 giờ tối.", audio: "sounds/drop_10.mp3" },
+
+  // Khối 5: Xếp câu hỏi WH- (build_01 -> build_05)
+  { id: 21, text: "What time do you usually wake up?", vi: "Bạn thường thức dậy vào lúc mấy giờ?", audio: "sounds/build_01.mp3" },
+  { id: 22, text: "Where does she work every day?", vi: "Cô ấy làm việc ở đâu mỗi ngày?", audio: "sounds/build_02.mp3" },
+  { id: 23, text: "How often do they visit their grandparents?", vi: "Họ có thường về thăm ông bà không?", audio: "sounds/build_03.mp3" },
+  { id: 24, text: "Why does he always arrive so early?", vi: "Tại sao anh ấy luôn đến sớm như vậy?", audio: "sounds/build_04.mp3" },
+  { id: 25, text: "What do your parents do on weekends?", vi: "Bố mẹ bạn làm gì vào những ngày cuối tuần?", audio: "sounds/build_05.mp3" }
+];
+
+function shuffle(array) {
+  return array.map(x => ({ val: x, sort: Math.random() }))
+              .sort((a, b) => a.sort - b.sort)
+              .map(x => x.val);
+}
+
+let sentences = shuffle([...originalSentences]);
+let currentIndex = 0;
+let correctWords = [];
+let history = [];
+let correctCount = 0;
+let totalTime = 0;
+let timer = 0;
+let interval = null;
+let popupTimeout = null;
+let currentPlaybackRate = 1;
+let isChecked = false; // Biến cờ kiểm soát nút Check / Next
+
+function toggleSpeed() {
+    const btn = document.getElementById("speed-btn");
+    if (currentPlaybackRate === 1) {
+        currentPlaybackRate = 0.75;
+        btn.classList.add("btn-speed-active");
+    } else if (currentPlaybackRate === 0.75) {
+        currentPlaybackRate = 0.5;
+        btn.classList.add("btn-speed-active");
+    } else {
+        currentPlaybackRate = 1;
+        btn.classList.remove("btn-speed-active");
+    }
+    btn.textContent = `Tốc độ: ${currentPlaybackRate}x`;
+}
+
+function pronounce(word) {
+  if (['.', '?', '!', ','].includes(word)) return;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+    utterance.rate = currentPlaybackRate;
+    const voices = speechSynthesis.getVoices();
+    utterance.voice = voices.find(v => v.lang === "en-US" && v.name.includes("Google")) || voices[0];
+    speechSynthesis.speak(utterance);
+  }
+}
+
+function playSentenceAudio(index) {
+  const s = sentences[index];
+  const audioFile = s.audio;
+  if (audioFile) {
+    const audio = new Audio(audioFile);
+    audio.playbackRate = currentPlaybackRate;
+    audio.play().catch(e => {
+      // Fallback sang TTS nếu không thể chạy file audio
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(s.text);
+        utterance.lang = "en-US";
+        utterance.rate = currentPlaybackRate;
+        speechSynthesis.speak(utterance);
+      }
+    });
+  } else {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(s.text);
+      utterance.lang = "en-US";
+      utterance.rate = currentPlaybackRate;
+      speechSynthesis.speak(utterance);
+    }
+  }
+}
+
+function showTranslation(event) {
+    if (event) event.preventDefault();
+    const popup = document.getElementById("trans-popup");
+    const textEl = document.getElementById("trans-text");
+    textEl.textContent = sentences[currentIndex].vi;
+    popup.style.display = "block";
+    if (popupTimeout) clearTimeout(popupTimeout);
+    popupTimeout = setTimeout(() => { popup.style.display = "none"; }, 5000);
+}
+
+function playFullSentence(event) {
+    if (event) event.preventDefault();
+    playSentenceAudio(currentIndex);
+}
+
+function loadSentence(index) {
+  clearInterval(interval);
+  timer = 0;
+  isChecked = false;
+  
+  const mainBtn = document.getElementById("main-action-btn");
+  mainBtn.textContent = "Kiểm tra";
+  mainBtn.style.backgroundColor = "#8b5e3c";
+
+  document.getElementById("timer").textContent = timer;
+  interval = setInterval(() => {
+    timer++;
+    document.getElementById("timer").textContent = timer;
+  }, 1000);
+
+  document.getElementById("result").textContent = "";
+  document.getElementById("summary").textContent = "";
+  document.getElementById("current-question").textContent = index + 1;
+  document.getElementById("total-question").textContent = sentences.length;
+
+  const sentence = sentences[index];
+  // Tách dấu câu cuối câu (. hoặc ?) thành 1 từ riêng biệt để người học ghép chuẩn
+  correctWords = sentence.text.trim().replace(/([.?!])$/, " $1").split(/\s+/).filter(w => w !== "");
+  const shuffled = shuffle(correctWords);
+
+  history = [];
+  const wordBank = document.getElementById("word-bank");
+  wordBank.innerHTML = "";
+  
+  shuffled.forEach(word => {
+    const span = document.createElement("span");
+    span.className = "word";
+    span.textContent = word;
+    span.onclick = () => {
+      if(!isChecked) {
+        pronounce(word);
+        selectWord(span);
+      }
+    };
+    wordBank.appendChild(span);
+  });
+  document.getElementById("drop-area").innerHTML = "";
+}
+
+function selectWord(span) {
+  const text = span.textContent;
+  span.classList.add("used");
+  const newSpan = document.createElement("span");
+  newSpan.className = "word";
+  newSpan.textContent = text;
+  newSpan.onclick = () => {
+    if(!isChecked) {
+      newSpan.remove();
+      span.classList.remove("used");
+      const histIndex = history.findIndex(h => h.span === newSpan);
+      if(histIndex > -1) history.splice(histIndex, 1);
+    }
+  };
+  document.getElementById("drop-area").appendChild(newSpan);
+  history.push({ span: newSpan, source: span });
+}
+
+function undo() {
+  if (isChecked) return;
+  const last = history.pop();
+  if (last) {
+    last.span.remove();
+    last.source.classList.remove("used");
+  }
+}
+
+function restart() { loadSentence(currentIndex); }
+
+function checkOrNext() {
+  if (!isChecked) {
+    checkSentence();
+  } else {
+    nextSentence();
+  }
+}
+
+function checkSentence() {
+  const dropWords = Array.from(document.getElementById("drop-area").children).map(el => el.textContent);
+  const result = dropWords.join(" ") === correctWords.join(" ");
+  
+  isChecked = true;
+  const mainBtn = document.getElementById("main-action-btn");
+  mainBtn.textContent = "Câu tiếp theo ➔";
+  mainBtn.style.backgroundColor = "#27ae60";
+
+  if (result) {
+    document.getElementById("result").innerHTML = "✅ Chính xác!";
+    document.getElementById("result").style.color = "#27ae60";
+    clearInterval(interval);
+    totalTime += timer;
+    correctCount++;
+
+    confetti({
+      particleCount: 150,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors: ['#2ecc71', '#f1c40f', '#3498db', '#e74c3c']
+    });
+
+    playSentenceAudio(currentIndex);
+  } else {
+    const displayAnswer = correctWords.join(" ").replace(/\s([.?!])$/, "$1");
+    document.getElementById("result").innerHTML = `❌ Chưa chính xác!<br><span style="color:#27ae60; font-size:0.9em; margin-top:8px; display:block;">✔ Đáp án: ${displayAnswer}</span>`;
+    document.getElementById("result").style.color = "#e74c3c";
+    playSentenceAudio(currentIndex); 
+  }
+}
+
+function showHint() {
+  if (isChecked) return;
+  const dropWords = Array.from(document.getElementById("drop-area").children).map(el => el.textContent);
+  const nextWord = correctWords[dropWords.length];
+  if (nextWord) { 
+    document.getElementById("result").innerHTML = `<span style="color:#e67e22">💡 Gợi ý từ tiếp theo: <b>${nextWord}</b></span>`;
+  }
+}
+
+function nextSentence() {
+  if (currentIndex < sentences.length - 1) {
+    currentIndex++;
+    loadSentence(currentIndex);
+  } else {
+    clearInterval(interval);
+    const avgTime = (correctCount > 0) ? (totalTime / correctCount).toFixed(1) : 0;
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("drop-area").innerHTML = "";
+    document.getElementById("word-bank").innerHTML = "";
+    document.getElementById("main-action-btn").style.display = "none";
+    document.getElementById("summary").innerHTML = `
+      <div style="background:#fff; border:2px solid #27ae60; border-radius:14px; padding:25px; max-width:500px; margin:20px auto;">
+        <h2 style="color:#27ae60; margin-top:0;">🎉 HOÀN THÀNH BÀI TẬP!</h2>
+        <p style="font-size:20px; font-weight:bold; margin:15px 0;">Điểm số: <span style="color:#27ae60;">${correctCount} / ${sentences.length}</span> câu đúng</p>
+        <p style="font-size:16px; color:#555;">⏱️ Thời gian trung bình: <b>${avgTime}s</b>/câu</p>
+        <button onclick="location.reload()" style="padding:10px 24px; background:#8b5e3c; color:white; border:none; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; margin-top:10px;">Làm lại từ đầu 🔄</button>
+      </div>
+    `;
+  }
+}
+
+// Khởi chạy câu đầu tiên
+loadSentence(currentIndex);
+
+// Hỗ trợ phím tắt điều khiển (Logitech R800 / Bàn phím máy tính)
+window.addEventListener('keydown', function(event) {
+  if(['PageUp', 'PageDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    event.preventDefault();
+  }
+
+  switch(event.key) {
+    case 'PageDown':
+    case 'ArrowRight':
+      checkOrNext(); 
+      break;
+      
+    case 'PageUp':
+    case 'ArrowLeft':
+      undo(); 
+      break;
+      
+    case 'b':
+    case '.':
+      showHint(); 
+      break;
+
+    case 'Escape':
+      restart(); 
+      break;
+  }
+});
+</script>
+</body>
+</html>

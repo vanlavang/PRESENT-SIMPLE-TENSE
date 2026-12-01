@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đúng hay Sai: Present Simple Tense</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; }
+        .home-btn { text-decoration: none; padding: 8px 18px; border-radius: 20px; background: #f1f5f9; color: #334155; font-weight: 700; }
+        
+        main { width: min(850px, 94%); margin: 40px auto; flex: 1; }
+        .card { background: white; border-radius: 20px; padding: 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: center; }
+        .q-counter { font-size: 16px; font-weight: 700; color: #64748b; margin-bottom: 15px; }
+        .q-text { font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 30px; line-height: 1.4; }
+        .btn-group { display: flex; gap: 20px; justify-content: center; margin-bottom: 25px; }
+        .tf-btn { padding: 16px 45px; border-radius: 14px; font-size: 22px; font-weight: 800; cursor: pointer; border: none; transition: transform 0.15s; }
+        .tf-btn:hover { transform: scale(1.05); }
+        .btn-true { background: #22c55e; color: white; }
+        .btn-false { background: #ef4444; color: white; }
+        
+        .feedback { padding: 20px; border-radius: 12px; margin-top: 20px; display: none; text-align: left; font-size: 18px; }
+        .feedback.show { display: block; }
+        .feedback.correct { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+        .feedback.wrong { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+        .next-btn { margin-top: 20px; padding: 12px 30px; background: #1e40af; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+        <header>
+        <span style="font-weight: 800; font-size: 20px; color: #1e40af;">Đúng hay Sai: Present Simple Tense</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <a href="17-Sentence-Scramble.html" class="home-btn" title="Quay lại bài trước">◀ Bài trước</a>
+            <a href="../PRESENT SIMPLE TENSE.html" class="home-btn" title="Về danh mục bài học">🏠 Danh mục</a>
+            <a href="12-Dropdown-Exercise.html" class="home-btn" style="background:#22c55e; color:#fff;" title="Chuyển sang bài tiếp theo">Bài tiếp theo ➔</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <div class="q-counter" id="counter">CÂU 1 / 5</div>
+            <div class="q-text" id="question">Nội dung câu hỏi...</div>
+            <div class="btn-group" id="btn-group">
+                <button class="tf-btn btn-true" onclick="answer(true)">ĐÚNG (TRUE)</button>
+                <button class="tf-btn btn-false" onclick="answer(false)">SAI (FALSE)</button>
+            </div>
+            <div class="feedback" id="feedback">
+                <h4 id="fb-title" style="margin-bottom: 5px;"></h4>
+                <p id="fb-explain"></p>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Câu Tiếp Theo ➔</button>
+        </div>
+    </main>
+
+    <script>
+        const questions = [{"q": "Chủ ngữ 'He' đi với động từ nguyên mẫu trong thì hiện tại đơn.", "ans": false, "explain": "Chủ ngữ 'He' là ngôi thứ 3 số ít nên động từ phải thêm -s hoặc -es."}, {"q": "Trong câu phủ định với 'doesn't', động từ theo sau phải ở dạng nguyên mẫu.", "ans": true, "explain": "Chính xác! Trợ động từ 'does/doesn't' đã mang ngôi rồi nên động từ chính giữ nguyên mẫu."}, {"q": "Các từ tận cùng bằng 'o, s, z, ch, x, sh' khi chia với ngôi thứ 3 số ít sẽ thêm '-es'.", "ans": true, "explain": "Đúng quy tắc ngữ pháp: go → goes, watch → watches, fix → fixes."}, {"q": "Trạng từ tần suất như 'always, usually' thường đứng sau động từ thường.", "ans": false, "explain": "Trạng từ tần suất đứng TRƯỚC động từ thường và đứng SAU động từ to-be."}, {"q": "Thì hiện tại đơn có thể dùng để diễn tả lịch trình cố định của máy bay, tàu hỏa.", "ans": true, "explain": "Chính xác, lịch trình thời gian biểu cố định luôn chia ở Hiện tại đơn."}];
+        let currentIdx = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const item = questions[currentIdx];
+            document.getElementById('counter').innerText = `CÂU ${currentIdx + 1} / ${questions.length} • Điểm: ${score}`;
+            document.getElementById('question').innerText = item.q;
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('btn-group').style.pointerEvents = 'auto';
+        }
+
+        function answer(val) {
+            const item = questions[currentIdx];
+            document.getElementById('btn-group').style.pointerEvents = 'none';
+            const fb = document.getElementById('feedback');
+            const title = document.getElementById('fb-title');
+            const exp = document.getElementById('fb-explain');
+            fb.classList.add('show');
+            document.getElementById('next-btn').style.display = 'inline-block';
+
+            if (val === item.ans) {
+                score++;
+                fb.classList.add('correct');
+                title.innerText = 'Chính xác! 🎉';
+            } else {
+                fb.classList.add('wrong');
+                title.innerText = 'Chưa chính xác! ❌';
+            }
+            exp.innerText = `💡 Giải thích: ${item.explain}`;
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+                        if (currentIdx >= questions.length) {
+                document.getElementById('counter').innerText = 'HOÀN THÀNH BÀI TẬP!';
+                document.getElementById('question').innerHTML = Chúc mừng bạn! Bạn đã đạt \ / \ điểm!<br><br><a href="12-Dropdown-Exercise.html" style="display:inline-block; padding:12px 28px; background:#22c55e; color:white; text-decoration:none; border-radius:10px; font-size:17px; font-weight:bold; margin-right:10px;">Bài tiếp theo ➔</a>;
+                document.getElementById('btn-group').style.display = 'none';
+                document.getElementById('feedback').style.display = 'none';
+                document.getElementById('next-btn').innerText = 'Làm Lại Từ Đầu 🔄';
+                document.getElementById('next-btn').onclick = () => location.reload();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadQuestion);
+    </script>
+</body>
+</html>

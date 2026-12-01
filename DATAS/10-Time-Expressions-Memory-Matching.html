@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lật Thẻ Trí Nhớ: Dấu Hiệu Thời Gian</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e40af; --secondary: #16a34a; --accent: #f59e0b; --danger: #dc2626;
+      --bg-gradient: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; user-select: none; }
+    body { background: var(--bg-gradient); min-height: 100vh; text-align: center; padding-top: 90px; padding-bottom: 50px; }
+    #topInfoBar {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 12px 20px;
+      font-size: 16px; font-weight: 800; color: #1e293b; display: flex; justify-content: space-between;
+      align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.06); position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .stats-group { display: flex; align-items: center; gap: 16px; }
+    .nav-group { display: flex; align-items: center; gap: 8px; }
+    .tool-btn {
+      padding: 7px 16px; border-radius: 20px; border: 1.5px solid #cbd5e1; background: white;
+      cursor: pointer; font-weight: 700; text-decoration: none; color: #334155; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+    }
+    .tool-btn:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .tool-btn.primary { background: var(--primary); color: white; border-color: var(--primary); }
+    .tool-btn.primary:hover { background: #1d4ed8; }
+    .tool-btn.success { background: var(--secondary); color: white; border-color: var(--secondary); }
+    .tool-btn.success:hover { background: #15803d; }
+    
+    .content { max-width: 1100px; margin: 25px auto; padding: 0 15px; }
+    .page-title { font-size: 24px; font-weight: 900; color: #1e3a8a; margin-bottom: 8px; }
+    .page-sub { font-size: 15px; color: #64748b; margin-bottom: 20px; font-weight: 600; }
+    .game-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .card {
+      height: 110px; background: white; border-radius: 14px; box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+      display: flex; align-items: center; justify-content: center; padding: 12px; font-size: 17px;
+      font-weight: 800; color: #1e293b; cursor: pointer; border: 3px solid #e2e8f0; transition: all 0.25s;
+      text-align: center;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: var(--primary); }
+    .card.flipped { background: #eff6ff; border-color: var(--primary); color: var(--primary); font-size: 18px; }
+    .card.matched { background: #dcfce7; border-color: #22c55e; color: #15803d; pointer-events: none; opacity: 0.9; }
+
+    /* Modal hoan thanh */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none;
+      align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(4px);
+    }
+    .modal-box {
+      background: white; border-radius: 20px; padding: 30px; max-width: 450px; width: 90%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center;
+    }
+    .modal-box h2 { font-size: 26px; color: #16a34a; margin-bottom: 12px; }
+    .modal-box p { font-size: 16px; color: #475569; margin-bottom: 24px; }
+    .modal-actions { display: flex; justify-content: center; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div id="topInfoBar">
+    <div class="stats-group">
+      <span style="color:#16a34a;" id="score">✅ Ghép đúng: 0 / 12</span>
+      <span style="color:#dc2626;" id="wrong">❌ Sai: 0</span>
+      <span id="timer" style="color:#64748b;">⏱️ 0s</span>
+      <button class="tool-btn success" onclick="resetGame()">🔄 Chơi lại</button>
+    </div>
+    <div class="nav-group">
+      <a href="09-Time-Expressions-2.html" class="tool-btn" title="Quay lại bài trước">◀ Bài trước</a>
+      <a href="../PRESENT SIMPLE TENSE.html" class="tool-btn" title="Về danh mục bài học">🏠 Danh mục</a>
+      <a href="07-Sort-Time-Expressions.html" class="tool-btn primary" title="Chuyển sang bài tiếp theo">Bài tiếp theo ➔</a>
+    </div>
+  </div>
+
+  <main class="content">
+    <div class="page-title">🃏 Lật Thẻ Trí Nhớ: Dấu Hiệu Thời Gian</div>
+    <div class="page-sub">Tìm và ghép các cặp trạng từ tiếng Anh tương ứng với nghĩa tiếng Việt của thì Hiện Tại Đơn</div>
+    <div class="game-board" id="board"></div>
+  </main>
+
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-box">
+      <h2>🎉 Xuất Sắc Hoàn Thành!</h2>
+      <p id="victoryMsg">Bạn đã tìm đúng tất cả 12 cặp từ vựng.</p>
+      <div class="modal-actions">
+        <button class="tool-btn success" onclick="resetGame(); document.getElementById('victoryModal').style.display='none';">🔄 Chơi lại</button>
+        <a href="07-Sort-Time-Expressions.html" class="tool-btn primary">Bài tiếp theo ➔</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pairs = [
+      {"en": "always", "vi": "luôn luôn (100%)"},
+      {"en": "usually", "vi": "thường xuyên (80%)"},
+      {"en": "often", "vi": "thường (60%)"},
+      {"en": "sometimes", "vi": "thỉnh thoảng (50%)"},
+      {"en": "rarely", "vi": "hiếm khi (10%)"},
+      {"en": "never", "vi": "không bao giờ (0%)"},
+      {"en": "every day", "vi": "mỗi ngày"},
+      {"en": "every week", "vi": "mỗi tuần"},
+      {"en": "every month", "vi": "mỗi tháng"},
+      {"en": "once a day", "vi": "mỗi ngày 1 lần"},
+      {"en": "twice a week", "vi": "mỗi tuần 2 lần"},
+      {"en": "on weekends", "vi": "vào cuối tuần"}
+    ];
+
+    let cards = [];
+    let flippedCards = [];
+    let matchedCount = 0, wrongCount = 0, seconds = 0, timer = null;
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function resetGame() {
+      clearInterval(timer);
+      seconds = 0; matchedCount = 0; wrongCount = 0; flippedCards = [];
+      document.getElementById('score').innerText = `✅ Ghép đúng: 0 / ${pairs.length}`;
+      document.getElementById('wrong').innerText = `❌ Sai: 0`;
+      document.getElementById('timer').innerText = `⏱️ 0s`;
+      document.getElementById('victoryModal').style.display = 'none';
+
+      cards = [];
+      pairs.forEach((p, idx) => {
+        cards.push({ id: idx, text: p.en, type: 'en', matchId: idx });
+        cards.push({ id: idx, text: p.vi, type: 'vi', matchId: idx });
+      });
+      cards.sort(() => Math.random() - 0.5);
+
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      cards.forEach((c, idx) => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        el.id = `card-${idx}`;
+        el.innerText = '❓';
+        el.onclick = () => flipCard(idx);
+        board.appendChild(el);
+      });
+
+      timer = setInterval(() => {
+        seconds++;
+        document.getElementById('timer').innerText = `⏱️ ${seconds}s`;
+      }, 1000);
+    }
+
+    function flipCard(idx) {
+      if (flippedCards.length >= 2) return;
+      const c = cards[idx];
+      const el = document.getElementById(`card-${idx}`);
+      if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+
+      el.classList.add('flipped');
+      el.innerText = c.text;
+      if (c.type === 'en') speak(c.text);
+      flippedCards.push({ index: idx, data: c });
+
+      if (flippedCards.length === 2) {
+        const [c1, c2] = flippedCards;
+        if (c1.data.matchId === c2.data.matchId && c1.data.type !== c2.data.type) {
+          matchedCount++;
+          document.getElementById('score').innerText = `✅ Ghép đúng: ${matchedCount} / ${pairs.length}`;
+          setTimeout(() => {
+            document.getElementById(`card-${c1.index}`).classList.add('matched');
+            document.getElementById(`card-${c2.index}`).classList.add('matched');
+            flippedCards = [];
+            if (matchedCount === pairs.length) {
+              clearInterval(timer);
+              confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+              document.getElementById('victoryMsg').innerText = `Bạn đã hoàn thành xuất sắc trong ${seconds} giây với ${wrongCount} lần chọn sai!`;
+              document.getElementById('victoryModal').style.display = 'flex';
+            }
+          }, 350);
+        } else {
+          wrongCount++;
+          document.getElementById('wrong').innerText = `❌ Sai: ${wrongCount}`;
+          setTimeout(() => {
+            const el1 = document.getElementById(`card-${c1.index}`);
+            const el2 = document.getElementById(`card-${c2.index}`);
+            if (el1) { el1.classList.remove('flipped'); el1.innerText = '❓'; }
+            if (el2) { el2.classList.remove('flipped'); el2.innerText = '❓'; }
+            flippedCards = [];
+          }, 850);
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', resetGame);
+  </script>
+</body>
+</html>

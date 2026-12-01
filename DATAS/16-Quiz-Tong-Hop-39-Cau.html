@@ -1,0 +1,253 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Quiz (39 Questions) - Present Simple Tense</title>
+    <style>
+        :root {
+            --primary: #1e40af; --success: #2ECC71; --danger: #E74C3C;
+            --text-dark: #333; --bg-light: #F9F9F9; --white: #FFFFFF;
+        }
+        body, html {
+            margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-light); color: var(--text-dark); height: 100vh;
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+        header {
+            background-color: var(--white); padding: 15px 30px; display: flex;
+            justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+        .header-title h1 { margin: 0; font-size: 22px; color: var(--primary); font-weight: 800; }
+        .header-stats { display: flex; gap: 20px; font-size: 18px; font-weight: bold; }
+        .btn {
+            padding: 8px 18px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold;
+            cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center;
+        }
+        .btn-home { background: #95a5a6; color: white; }
+        .btn-primary { background: var(--primary); color: white; }
+
+        .container {
+            flex-grow: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 20px; z-index: 5;
+        }
+        .screen { display: none; width: 100%; max-width: 850px; text-align: center; }
+        .screen.active { display: flex; flex-direction: column; align-items: center; }
+        .card {
+            background: var(--white); width: 100%; padding: 30px 40px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: left;
+        }
+        .menu-buttons { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 500px; margin-top: 25px; }
+        .menu-btn {
+            padding: 16px; border: 2px solid var(--primary); background: var(--white); color: var(--primary);
+            border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .menu-btn:hover { background: var(--primary); color: var(--white); }
+
+        .progress-container { width: 100%; background: #e0e0e0; height: 10px; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: var(--success); transition: width 0.3s; }
+        .question-counter { color: #7f8c8d; font-size: 15px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+        .question-text { font-size: 24px; font-weight: bold; margin-bottom: 15px; line-height: 1.4; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .option-btn {
+            padding: 15px 20px; border: 2px solid #e0e0e0; background: var(--white); border-radius: 10px;
+            font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: left;
+        }
+        .option-btn:hover { border-color: var(--primary); background: #f0f7ff; }
+        .option-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .option-btn.wrong { background: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; }
+        .feedback.correct { background: #e8f8f5; border: 1px solid var(--success); color: #27ae60; }
+        .feedback.wrong { background: #fdebd0; border: 1px solid #e67e22; color: #d35400; }
+        .explanation { font-size: 15px; margin-top: 5px; color: #2c3e50; line-height: 1.4; }
+        .next-btn { margin-top: 20px; width: 100%; display: none; padding: 12px; font-size: 18px; }
+    </style>
+</head>
+<body>
+        <header>
+        <div class="header-title">
+            <h1>Present Simple Tense - Grand Quiz</h1>
+        </div>
+        <div class="header-stats">
+            <span style="color:var(--success);">✅ <span id="headerCorrect">0</span></span>
+            <span style="color:var(--danger);">❌ <span id="headerWrong">0</span></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <a href="15-WH-Questions-Interactive.html" class="btn" style="background:#e2e8f0; color:#334155;" title="Quay lại bài trước">◀ Bài trước</a>
+            <a href="../PRESENT SIMPLE TENSE.html" class="btn btn-home">🏠 Danh Mục</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Menu Screen -->
+        <div id="menu-screen" class="screen active">
+            <h2 style="font-size:28px; color:var(--primary); margin-bottom:10px;">Hệ Thống Ôn Tập Toàn Diện 39 Câu!</h2>
+            <p style="color:#64748b; font-size:17px;">Chọn phần ôn tập bạn muốn thực hành (Toàn bộ 39 câu có dịch và giải thích chi tiết):</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="startQuiz('part1')">Phần 1: Cấu trúc & Dấu hiệu (9 câu)</button>
+                <button class="menu-btn" onclick="startQuiz('part2')">Phần 2: Ôn tập & Vận dụng (30 câu)</button>
+                <button class="menu-btn" onclick="startQuiz('complete')" style="background:var(--success); color:white; border-color:var(--success);">Thực Hành Toàn Bộ 39 Câu 🏆</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="card">
+                <div class="question-counter" id="questionCounter">Câu 1/39</div>
+                <div class="question-text" id="questionText">Nội dung câu hỏi...</div>
+                <div style="margin-bottom:15px;">
+                    <button type="button" onclick="toggleQTrans()" style="background:#eaf2f8; border:1px solid #b8daff; color:#2980b9; padding:4px 14px; border-radius:20px; font-size:14px; font-weight:700; cursor:pointer;">💡 Nhấn xem dịch câu</button>
+                    <div id="questionTrans" style="display:none; font-size:16px; font-weight:600; color:#1b4f72; background:#eaf2f8; padding:8px 15px; border-radius:8px; margin-top:8px;"></div>
+                </div>
+                <div class="options-grid" id="optionsGrid"></div>
+                <div class="feedback" id="feedbackArea">
+                    <h4 id="feedbackTitle"></h4>
+                    <p class="explanation" id="explanationText"></p>
+                </div>
+                <button class="btn btn-primary next-btn" id="nextBtn" onclick="nextQuestion()">Câu Tiếp Theo ➔</button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="screen">
+            <div class="card" style="text-align:center;">
+                <div style="font-size:60px;">🏆</div>
+                <h2 style="margin:15px 0;" id="finalScore">Điểm của bạn: 0/0</h2>
+                <p style="font-size:18px; color:#64748b; margin-bottom:25px;" id="endMessage">Tuyệt vời!</p>
+                <button class="btn btn-primary" onclick="startQuiz(currentMode)" style="font-size:16px; margin:auto;">🔄 Làm Lại (Trộn Câu)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const p1 = [{"q": "Chủ ngữ 'She' trong thì hiện tại đơn đi với động từ dạng nào?", "options": ["V-nguyên thể", "V-s hoặc V-es", "V-ing", "V2/ed"], "correct": 1, "trans": "Ngôi thứ ba số ít (he, she, it) luôn thêm -s hoặc -es.", "explain": "Trong thì Hiện tại đơn, với các chủ ngữ số ít như He, She, It, động từ thường phải thêm -s hoặc -es."}, {"q": "Điền trợ động từ phủ định: 'They _____ eat meat because they are vegetarians.'", "options": ["doesn't", "don't", "isn't", "aren't"], "correct": 1, "trans": "Họ không ăn thịt vì họ ăn chay.", "explain": "'They' là chủ ngữ số nhiều nên mượn trợ động từ 'don't' đi kèm động từ thường 'eat'."}, {"q": "Động từ 'watch' khi chia với ngôi 'He' sẽ thành gì?", "options": ["watchs", "watches", "watching", "watched"], "correct": 1, "trans": "Anh ấy xem tivi mỗi tối.", "explain": "Động từ tận cùng bằng 'ch' thêm đuôi '-es' thành 'watches'."}, {"q": "Trạng từ nào sau đây KHÔNG phải là dấu hiệu của thì Hiện tại đơn?", "options": ["always", "now", "usually", "every week"], "correct": 1, "trans": "'now' (bây giờ) là dấu hiệu của thì Hiện tại tiếp diễn.", "explain": "'now' diễn tả hành động đang xảy ra nên dùng Hiện tại tiếp diễn, các từ còn lại chỉ tần suất dùng cho Hiện tại đơn."}, {"q": "Điền trợ động từ nghi vấn: '_____ your sister like reading books?'", "options": ["Do", "Does", "Is", "Are"], "correct": 1, "trans": "Chị gái bạn có thích đọc sách không?", "explain": "'your sister' là chủ ngữ số ít (ngôi she) nên mượn trợ động từ 'Does'."}, {"q": "Vị trí của trạng từ tần suất 'always' trong câu với động từ To-be là:", "options": ["Đứng trước To-be", "Đứng sau To-be", "Đứng ở cuối câu", "Đứng đầu câu"], "correct": 1, "trans": "Trạng từ tần suất đứng sau To-be (Ví dụ: She is always happy).", "explain": "Quy tắc: Trạng từ tần suất đứng SAU động từ To-be và đứng TRƯỚC động từ thường."}, {"q": "Động từ 'study' khi thêm đuôi ở ngôi thứ 3 số ít thành:", "options": ["studys", "studies", "studyes", "studying"], "correct": 1, "trans": "Cô ấy học tập chăm chỉ.", "explain": "Động từ tận cùng bằng phụ âm + 'y' thì đổi 'y' thành 'i' rồi thêm '-es' (studies)."}, {"q": "Chọn câu phủ định đúng ngữ pháp:", "options": ["He doesn't likes apples.", "He doesn't like apples.", "He don't like apples.", "He not like apples."], "correct": 1, "trans": "Anh ấy không thích táo.", "explain": "Sau 'doesn't' động từ trở về nguyên mẫu không chia (doesn't like)."}, {"q": "Thì hiện tại đơn được dùng để diễn tả:", "options": ["Hành động đang diễn ra lúc nói", "Chân lý, thói quen và sự thật hiển nhiên", "Hành động đã xảy ra và kết thúc trong quá khứ", "Hành động sẽ diễn ra vào tuần tới"], "correct": 1, "trans": "Hiện tại đơn diễn tả quy luật tự nhiên, thói quen và chân lý.", "explain": "Định nghĩa cốt lõi của Thì Hiện Tại Đơn là diễn tả chân lý khách quan và thói quen lặp đi lặp lại."}];
+        const p2 = [{"q": "Water _____ at 100 degrees Celsius.", "options": ["boil", "boils", "boiling", "boiled"], "correct": 1, "trans": "Nước sôi ở 100 độ C.", "explain": "Đây là chân lý khoa học tự nhiên, chủ ngữ 'Water' không đếm được nên động từ thêm -s (boils)."}, {"q": "My father _____ coffee every morning before going to the office.", "options": ["drink", "drinks", "is drinking", "drank"], "correct": 1, "trans": "Bố tôi uống cà phê mỗi buổi sáng trước khi đi làm.", "explain": "'every morning' chỉ thói quen lặp lại, 'My father' là ngôi thứ ba số ít nên chọn 'drinks'."}, {"q": "The bank _____ at 8:00 AM and closes at 4:30 PM.", "options": ["open", "opens", "is opening", "opened"], "correct": 1, "trans": "Ngân hàng mở cửa lúc 8:00 sáng và đóng cửa lúc 4:30 chiều.", "explain": "Lịch trình hoạt động cố định của cơ quan, tổ chức dùng Hiện tại đơn với 'The bank' (opens)."}, {"q": "_____ you often listen to music in your free time?", "options": ["Do", "Does", "Are", "Have"], "correct": 0, "trans": "Bạn có thường nghe nhạc vào thời gian rảnh không?", "explain": "Chủ ngữ 'you' đi với trợ động từ 'Do' trong câu hỏi với động từ thường 'listen'."}, {"q": "He _____ soccer on Sundays because he has to work.", "options": ["doesn't play", "don't play", "isn't playing", "not plays"], "correct": 0, "trans": "Anh ấy không chơi bóng đá vào các ngày Chủ nhật vì bận đi làm.", "explain": "'He' là ngôi số ít, phủ định dùng 'doesn't play'."}, {"q": "My grandparents _____ in a quiet village in the countryside.", "options": ["lives", "live", "living", "are live"], "correct": 1, "trans": "Ông bà tôi sống ở một ngôi làng yên bình ở vùng nông thôn.", "explain": "'My grandparents' là danh từ số nhiều (họ) nên động từ giữ nguyên mẫu 'live'."}, {"q": "What time _____ the train to Da Nang leave?", "options": ["do", "does", "is", "are"], "correct": 1, "trans": "Chuyến tàu đi Đà Nẵng khởi hành lúc mấy giờ?", "explain": "'the train to Da Nang' là chủ ngữ số ít nên mượn trợ động từ 'does'."}, {"q": "I always _____ my teeth twice a day.", "options": ["brush", "brushes", "brushing", "brushed"], "correct": 0, "trans": "Tôi luôn đánh răng hai lần một ngày.", "explain": "Chủ ngữ 'I' đi với động từ nguyên mẫu 'brush'."}, {"q": "She _____ very happy when she receives good news.", "options": ["feel", "feels", "is feeling", "felt"], "correct": 1, "trans": "Cô ấy cảm thấy rất hạnh phúc khi nhận được tin vui.", "explain": "Chủ ngữ 'She' ngôi số ít nên động từ thêm -s: 'feels'."}, {"q": "Birds _____ south in the winter to avoid the cold.", "options": ["fly", "flies", "flying", "flew"], "correct": 0, "trans": "Chim bay về phương nam vào mùa đông để tránh rét.", "explain": "'Birds' là số nhiều nên động từ giữ nguyên mẫu 'fly'."}, {"q": "Mark _____ breakfast at 6:45 every day.", "options": ["have", "has", "having", "had"], "correct": 1, "trans": "Mark ăn bữa sáng lúc 6:45 mỗi ngày.", "explain": "Chủ ngữ 'Mark' đi với dạng số ít của động từ have là 'has'."}, {"q": "Why _____ she always complain about her job?", "options": ["do", "does", "is", "are"], "correct": 1, "trans": "Tại sao cô ấy luôn phàn nàn về công việc của mình thế?", "explain": "Chủ ngữ 'she' đi với trợ động từ 'does'."}, {"q": "Vegetarians are people who _____ eat meat or fish.", "options": ["don't", "doesn't", "aren't", "not"], "correct": 0, "trans": "Người ăn chay là những người không ăn thịt hoặc cá.", "explain": "'people' là danh từ số nhiều nên dùng đại từ quan hệ who đi với 'don't eat'."}, {"q": "How many languages _____ your teacher speak?", "options": ["do", "does", "is", "has"], "correct": 1, "trans": "Giáo viên của bạn nói được bao nhiêu ngôn ngữ?", "explain": "'your teacher' là danh từ số ít nên dùng trợ động từ 'does'."}, {"q": "The Earth _____ 365 days to complete its orbit around the Sun.", "options": ["take", "takes", "taking", "took"], "correct": 1, "trans": "Trái đất mất 365 ngày để hoàn thành một vòng quỹ đạo quanh Mặt trời.", "explain": "Sự thật khoa học hiển nhiên, chủ ngữ 'The Earth' đi với 'takes'."}, {"q": "My little sister _____ afraid of dark rooms.", "options": ["be", "is", "are", "am"], "correct": 1, "trans": "Em gái tôi sợ những căn phòng tối.", "explain": "'My little sister' đi với to-be số ít là 'is'."}, {"q": "We usually _____ our summer holidays at the beach.", "options": ["spend", "spends", "spending", "spent"], "correct": 0, "trans": "Chúng tôi thường trải qua kỳ nghỉ hè ở bãi biển.", "explain": "Chủ ngữ 'We' đi với động từ nguyên mẫu 'spend'."}, {"q": "Does your father _____ to work by bus?", "options": ["go", "goes", "going", "went"], "correct": 0, "trans": "Bố bạn có đi làm bằng xe buýt không?", "explain": "Trong câu hỏi đã có trợ động từ 'Does' nên động từ chính giữ nguyên 'go'."}, {"q": "Cats _____ to sleep for many hours during the day.", "options": ["like", "likes", "liking", "liked"], "correct": 0, "trans": "Mèo thích ngủ nhiều giờ trong ngày.", "explain": "'Cats' là số nhiều nên động từ là 'like'."}, {"q": "An architect _____ buildings and houses.", "options": ["design", "designs", "designing", "designed"], "correct": 1, "trans": "Một kiến trúc sư thiết kế các tòa nhà và nhà ở.", "explain": "'An architect' là danh từ số ít chỉ nghề nghiệp nên động từ thêm -s: 'designs'."}, {"q": "It seldom _____ in the Sahara desert.", "options": ["rain", "rains", "raining", "rained"], "correct": 1, "trans": "Trời hiếm khi mưa ở sa mạc Sahara.", "explain": "Chủ ngữ thời tiết 'It' đi với động từ thêm -s: 'rains'."}, {"q": "My friends _____ basketball every Saturday afternoon.", "options": ["plays", "play", "are playing", "played"], "correct": 1, "trans": "Các bạn của tôi chơi bóng rổ vào mỗi chiều thứ Bảy.", "explain": "'My friends' là số nhiều nên dùng 'play'."}, {"q": "_____ David have any brothers or sisters?", "options": ["Do", "Does", "Is", "Has"], "correct": 1, "trans": "David có anh chị em nào không?", "explain": "Chủ ngữ 'David' là tên riêng số ít nên mượn trợ động từ 'Does'."}, {"q": "Linda usually _____ her homework right after school.", "options": ["do", "does", "doing", "did"], "correct": 1, "trans": "Linda thường làm bài tập về nhà ngay sau khi tan học.", "explain": "'Linda' ngôi thứ ba số ít, động từ do đổi thành 'does'."}, {"q": "Trees _____ their leaves in autumn.", "options": ["lose", "loses", "losing", "lost"], "correct": 0, "trans": "Cây cối rụng lá vào mùa thu.", "explain": "'Trees' số nhiều nên động từ giữ nguyên mẫu 'lose'."}, {"q": "He _____ late for meetings; he is a very punctual person.", "options": ["is never", "never is", "doesn't never", "isn't never"], "correct": 0, "trans": "Anh ấy không bao giờ trễ các cuộc họp; anh ấy là người rất đúng giờ.", "explain": "Trạng từ tần suất 'never' đứng sau động từ to-be 'is'."}, {"q": "What _____ you usually do when you feel stressed?", "options": ["are", "do", "does", "did"], "correct": 1, "trans": "Bạn thường làm gì khi cảm thấy căng thẳng?", "explain": "Chủ ngữ 'you' với động từ thường 'do' cần trợ động từ 'do'."}, {"q": "My mother always _____ delicious meals for our family.", "options": ["cook", "cooks", "cooking", "cooked"], "correct": 1, "trans": "Mẹ tôi luôn nấu những bữa ăn ngon cho gia đình chúng tôi.", "explain": "'My mother' số ít nên động từ thêm -s: 'cooks'."}, {"q": "They _____ live in the city center anymore; they moved away.", "options": ["don't", "doesn't", "aren't", "not"], "correct": 0, "trans": "Họ không còn sống ở trung tâm thành phố nữa.", "explain": "'They' là chủ ngữ số nhiều, phủ định với động từ thường 'live' là 'don't'."}, {"q": "Light _____ faster than sound.", "options": ["travel", "travels", "traveling", "traveled"], "correct": 1, "trans": "Ánh sáng truyền đi nhanh hơn âm thanh.", "explain": "Đây là chân lý vật lý học bất biến, 'Light' không đếm được nên dùng 'travels'."}];
+        let currentQuestions = [];
+        let currentIdx = 0;
+        let scoreC = 0, scoreW = 0;
+        let currentMode = 'complete';
+
+        function speakSentence(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/<[^>]+>/g, ' ').replace(/_{2,}/g, '').replace(/\s+/g, ' ').trim();
+            if (!clean) return;
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'en-US';
+            utter.rate = 1.0;
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => (v.lang === 'en-US' || v.lang.startsWith('en')) && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Zira') || v.name.includes('David') || v.name.includes('Mark')));
+            if (enVoice) utter.voice = enVoice;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speak(text) {
+            speakSentence(text);
+        }
+
+        function toggleQTrans() {
+            const el = document.getElementById('questionTrans');
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function startQuiz(mode) {
+            currentMode = mode;
+            if (mode === 'part1') currentQuestions = [...p1];
+            else if (mode === 'part2') currentQuestions = [...p2];
+            else currentQuestions = [...p1, ...p2];
+
+            currentQuestions.sort(() => Math.random() - 0.5);
+            currentIdx = 0; scoreC = 0; scoreW = 0;
+            document.getElementById('headerCorrect').innerText = scoreC;
+            document.getElementById('headerWrong').innerText = scoreW;
+
+            document.getElementById('menu-screen').classList.remove('active');
+            document.getElementById('end-screen').classList.remove('active');
+            document.getElementById('quiz-screen').classList.add('active');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = currentQuestions[currentIdx];
+            document.getElementById('questionCounter').innerText = `CÂU ${currentIdx + 1} / ${currentQuestions.length}`;
+            document.getElementById('progressBar').style.width = `${(currentIdx / currentQuestions.length) * 100}%`;
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('questionTrans').innerText = `👉 Dịch: ${q.trans}`;
+            document.getElementById('questionTrans').style.display = 'none';
+            document.getElementById('feedbackArea').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+                btn.onclick = () => selectOption(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectOption(chosenIdx) {
+            const q = currentQuestions[currentIdx];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            // Xác định câu tiếng Anh hoàn chỉnh để phát âm
+            let sentToSpeak = '';
+            const correctOpt = q.options[q.correct];
+            if (q.q && q.q.includes('_')) {
+                sentToSpeak = q.q.replace(/_{2,}/g, correctOpt);
+            } else if (q.q && !/[\u00C0-\u1EF9]/.test(q.q)) {
+                sentToSpeak = q.q;
+            } else if (correctOpt && !/[\u00C0-\u1EF9]/.test(correctOpt)) {
+                sentToSpeak = correctOpt;
+            }
+
+            // Phát âm câu hoàn chỉnh lập tức (cả đúng lẫn sai)!
+            if (sentToSpeak && !/[\u00C0-\u1EF9]/.test(sentToSpeak)) {
+                speakSentence(sentToSpeak);
+            }
+
+            const fb = document.getElementById('feedbackArea');
+            const title = document.getElementById('feedbackTitle');
+            const exp = document.getElementById('explanationText');
+            fb.style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'block';
+
+            if (chosenIdx === q.correct) {
+                scoreC++;
+                document.getElementById('headerCorrect').innerText = scoreC;
+                buttons[chosenIdx].classList.add('correct');
+                fb.className = 'feedback correct';
+                title.innerText = 'Chính xác! 🎉';
+            } else {
+                scoreW++;
+                document.getElementById('headerWrong').innerText = scoreW;
+                buttons[chosenIdx].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                fb.className = 'feedback wrong';
+                title.innerText = `Chưa đúng! Đáp án chính xác là: ${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}`;
+            }
+            exp.innerText = `💡 Giải thích: ${q.explain}`;
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx >= currentQuestions.length) {
+                document.getElementById('quiz-screen').classList.remove('active');
+                document.getElementById('end-screen').classList.add('active');
+                document.getElementById('finalScore').innerText = `Điểm của bạn: ${scoreC} / ${currentQuestions.length} (${Math.round((scoreC/currentQuestions.length)*100)}%)`;
+                const pct = (scoreC / currentQuestions.length) * 100;
+                document.getElementById('endMessage').innerText = pct >= 80 ? 'Xuất sắc! Bạn đã nắm rất vững kiến thức thì này! 🌟' : 'Rất tốt! Hãy làm lại để đạt điểm số tuyệt đối nhé! 💪';
+            } else {
+                loadQuestion();
+            }
+        }
+    </script>
+</body>
+</html>

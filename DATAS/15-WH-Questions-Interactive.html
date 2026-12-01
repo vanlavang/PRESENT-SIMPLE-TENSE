@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Practice: Present Simple Tense</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #0f172a; color: white; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: #1e293b; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .home-btn { text-decoration: none; padding: 8px 18px; border-radius: 20px; background: #334155; color: white; font-weight: 700; }
+        
+        main { width: min(800px, 94%); margin: 30px auto; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .stage { background: #1e293b; border-radius: 20px; padding: 35px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .word-prompt { font-size: 42px; font-weight: 800; color: #38bdf8; margin-bottom: 10px; }
+        .input-display { font-size: 32px; font-weight: 700; min-height: 60px; background: #0f172a; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 20px 0; border: 2px solid #334155; }
+        
+        .keyboard { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 600px; margin: 20px auto; }
+        .kb-row { display: flex; justify-content: center; gap: 6px; }
+        .key { background: #334155; padding: 12px 16px; border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; }
+        .key:hover { background: #475569; }
+        .key.action { background: #1e40af; }
+    </style>
+</head>
+<body>
+        <header>
+        <span style="font-weight: 800; font-size: 18px;">Interactive Keyboard Practice - Present Simple Tense</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <a href="14-WH-Questions-Master-Practice.html" class="home-btn" title="Quay lại bài trước">◀ Bài trước</a>
+            <a href="../PRESENT SIMPLE TENSE.html" class="home-btn" title="Về danh mục bài học">🏠 Danh mục</a>
+            <a href="16-Quiz-Tong-Hop-39-Cau.html" class="home-btn" style="background:#22c55e; color:#fff;" title="Chuyển sang bài tiếp theo">Bài tiếp theo ➔</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="stage">
+            <div style="color: #94a3b8; font-size: 16px; margin-bottom: 5px;" id="q-counter">CÂU 1</div>
+            <div style="font-size: 18px; color: #cbd5e1; margin-bottom: 5px;">Chia dạng động từ đúng:</div>
+            <div class="word-prompt" id="prompt-word">word</div>
+            <div style="color: #38bdf8; font-size: 17px; margin-bottom: 10px;" id="prompt-vn"></div>
+
+            <div class="input-display" id="typed-text"></div>
+
+            <div class="keyboard">
+                <div class="kb-row">
+                    <div class="key" onclick="press('Q')">Q</div><div class="key" onclick="press('W')">W</div>
+                    <div class="key" onclick="press('E')">E</div><div class="key" onclick="press('R')">R</div>
+                    <div class="key" onclick="press('T')">T</div><div class="key" onclick="press('Y')">Y</div>
+                    <div class="key" onclick="press('U')">U</div><div class="key" onclick="press('I')">I</div>
+                    <div class="key" onclick="press('O')">O</div><div class="key" onclick="press('P')">P</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key" onclick="press('A')">A</div><div class="key" onclick="press('S')">S</div>
+                    <div class="key" onclick="press('D')">D</div><div class="key" onclick="press('F')">F</div>
+                    <div class="key" onclick="press('G')">G</div><div class="key" onclick="press('H')">H</div>
+                    <div class="key" onclick="press('J')">J</div><div class="key" onclick="press('K')">K</div>
+                    <div class="key" onclick="press('L')">L</div>
+                </div>
+                <div class="kb-row">
+                    <div class="key" onclick="press('Z')">Z</div><div class="key" onclick="press('X')">X</div>
+                    <div class="key" onclick="press('C')">C</div><div class="key" onclick="press('V')">V</div>
+                    <div class="key" onclick="press('B')">B</div><div class="key" onclick="press('N')">N</div>
+                    <div class="key" onclick="press('M')">M</div>
+                    <div class="key action" onclick="press('SPACE')">SPACE</div>
+                    <div class="key action" style="background:#ef4444;" onclick="press('DEL')">DEL</div>
+                    <div class="key action" style="background:#22c55e;" onclick="checkAnswer()">CHECK</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const words = [{"word": "play", "ans": "plays", "rule": "Thêm -s thông thường sau nguyên âm + y", "ipa": "/pleɪz/", "vn": "chơi"}, {"word": "watch", "ans": "watches", "rule": "Tận cùng là -ch → thêm -es", "ipa": "/ˈwɒtʃ.ɪz/", "vn": "xem"}, {"word": "study", "ans": "studies", "rule": "Tận cùng là phụ âm + y → đổi thành -ies", "ipa": "/ˈstʌd.iz/", "vn": "học tập"}, {"word": "go", "ans": "goes", "rule": "Tận cùng là -o → thêm -es", "ipa": "/ɡoʊz/", "vn": "đi"}, {"word": "wash", "ans": "washes", "rule": "Tận cùng là -sh → thêm -es", "ipa": "/ˈwɒʃ.ɪz/", "vn": "rửa, giặt"}, {"word": "fix", "ans": "fixes", "rule": "Tận cùng là -x → thêm -es", "ipa": "/ˈfɪks.ɪz/", "vn": "sửa chữa"}, {"word": "fly", "ans": "flies", "rule": "Phụ âm + y → đổi thành -ies", "ipa": "/flaɪz/", "vn": "bay"}, {"word": "read", "ans": "reads", "rule": "Thêm -s thông thường", "ipa": "/riːdz/", "vn": "đọc"}, {"word": "teach", "ans": "teaches", "rule": "Tận cùng là -ch → thêm -es", "ipa": "/ˈtiːtʃ.ɪz/", "vn": "dạy học"}, {"word": "miss", "ans": "misses", "rule": "Tận cùng là -ss → thêm -es", "ipa": "/ˈmɪs.ɪz/", "vn": "nhớ, bỏ lỡ"}, {"word": "buy", "ans": "buys", "rule": "Nguyên âm + y → chỉ thêm -s", "ipa": "/baɪz/", "vn": "mua"}, {"word": "do", "ans": "does", "rule": "Tận cùng là -o → thêm -es", "ipa": "/dʌz/", "vn": "làm"}, {"word": "cry", "ans": "cries", "rule": "Phụ âm + y → đổi thành -ies", "ipa": "/kraɪz/", "vn": "khóc"}, {"word": "catch", "ans": "catches", "rule": "Tận cùng là -ch → thêm -es", "ipa": "/ˈkætʃ.ɪz/", "vn": "bắt lấy"}, {"word": "run", "ans": "runs", "rule": "Thêm -s thông thường", "ipa": "/rʌnz/", "vn": "chạy"}];
+        let currentIdx = 0;
+        let score = 0;
+        let typed = '';
+
+        function speakSentence(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/<[^>]+>/g, ' ').replace(/_{2,}/g, '').replace(/\s+/g, ' ').trim();
+            if (!clean) return;
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'en-US';
+            utter.rate = 1.0;
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => (v.lang === 'en-US' || v.lang.startsWith('en')) && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Zira') || v.name.includes('David') || v.name.includes('Mark')));
+            if (enVoice) utter.voice = enVoice;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speak(text) {
+            speakSentence(text);
+        }
+
+        function loadQuestion() {
+            const item = words[currentIdx];
+            typed = '';
+            document.getElementById('typed-text').innerText = '';
+            document.getElementById('q-counter').innerText = `CÂU ${currentIdx + 1} / ${words.length} • Điểm: ${score}`;
+            document.getElementById('prompt-word').innerText = item.word;
+            document.getElementById('prompt-vn').innerText = `(Nghĩa: ${item.vn} - IPA: ${item.ipa})`;
+        }
+
+        function press(k) {
+            if (k === 'DEL') {
+                typed = typed.slice(0, -1);
+            } else if (k === 'SPACE') {
+                typed += ' ';
+            } else {
+                typed += k.toLowerCase();
+            }
+            document.getElementById('typed-text').innerText = typed;
+        }
+
+        function checkAnswer() {
+            const item = words[currentIdx];
+            speak(item.ans);
+            if (typed.trim().toLowerCase() === item.ans.trim().toLowerCase()) {
+                score++;
+                alert(`Chính xác! 🎉 (${item.ans})`);
+                currentIdx++;
+                if (currentIdx >= words.length) {
+                    alert(`Hoàn thành xuất sắc bài tập với ${score} / ${words.length} điểm!`);
+                    currentIdx = 0; score = 0;
+                }
+                loadQuestion();
+            } else {
+                alert(`Chưa chính xác! Đáp án đúng: "${item.ans}"`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadQuestion);
+    </script>
+</body>
+</html>
